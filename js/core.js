@@ -5,6 +5,10 @@
 (() => {
   'use strict';
 
+  // a newsletter nunca envia nada (site modelo), nem quando as libs não carregam
+  const newsForm = document.getElementById('news');
+  if (newsForm) newsForm.addEventListener('submit', (e) => e.preventDefault());
+
   if (!window.gsap || !window.ScrollTrigger || !window.Lenis || !window.VERALU_DATA) return; // sem internet: site estático
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const gsap = window.gsap;
@@ -159,7 +163,8 @@
      FAVORITOS
      ========================================================= */
   const Favs = (() => {
-    const set = new Set(store.get('favs', []).filter((id) => D.byId[id]));
+    const savedFavs = store.get('favs', []);
+    const set = new Set((Array.isArray(savedFavs) ? savedFavs : []).filter((id) => typeof id === 'string' && D.byId[id]));
     const badge = $('#favBtn .badge');
     const listeners = [];
     function sync(pop) {
@@ -193,7 +198,11 @@
      SACOLA
      ========================================================= */
   const Cart = (() => {
-    let cart = store.get('cart', []).filter((it) => D.byId[it.id]);
+    // a sacola vem do localStorage e depois vira HTML: só passa o que bate com o catálogo
+    const saved = store.get('cart', []);
+    let cart = (Array.isArray(saved) ? saved : [])
+      .filter((it) => it && D.byId[it.id] && D.SIZES.some((s) => s.id === it.size) && D.PAPERS.some((x) => x.id === it.paper))
+      .map((it) => ({ id: it.id, size: it.size, paper: it.paper, qty: Math.min(99, Math.max(1, Math.floor(+it.qty) || 1)) }));
     const bag = $('#bag');
     const items = $('.bag__items');
     const total = $('.bag__total');
@@ -324,7 +333,7 @@
       close();
     }));
     addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-    $('.bag__checkout').addEventListener('click', () => V.toast('O checkout com Pix e cartão chega na próxima fase ✦'));
+    $('.bag__checkout').addEventListener('click', () => V.toast('Este é um site modelo: o checkout é só demonstração ✦'));
 
     render(); syncBadge(false);
     return { add, open, close };
@@ -463,6 +472,32 @@
      RODAPÉ
      ========================================================= */
   (() => {
+    // o rodapé é revelado por baixo (sticky bottom). Quando ele é mais alto que a tela,
+    // bottom: 0 deixava a parte de cima (newsletter) sempre escondida atrás da loja.
+    // Com bottom negativo, ele aparece a partir do topo e depois rola normalmente.
+    const footer = $('.footer');
+    const flogo = $('.footer__logo');
+    if (footer) {
+      const fit = () => {
+        // a logo grande diminui até o rodapé inteiro (newsletter + logo + créditos) caber numa tela.
+        // No celular (rodapé em uma coluna, bem alto) ela fica do tamanho normal e o rodapé rola.
+        if (flogo) {
+          flogo.style.maxWidth = '';
+          if (matchMedia('(min-width: 901px)').matches) {
+            const full = flogo.getBoundingClientRect();
+            const avail = innerHeight - (footer.offsetHeight - full.height);
+            const maxW = avail * (full.width / full.height);
+            if (maxW < full.width) flogo.style.maxWidth = Math.max(240, Math.floor(maxW)) + 'px';
+          }
+        }
+        footer.style.bottom = Math.min(0, innerHeight - footer.offsetHeight) + 'px';
+      };
+      fit();
+      addEventListener('resize', fit);
+      if (window.ScrollTrigger) ScrollTrigger.addEventListener('refreshInit', fit);
+      if (document.fonts) document.fonts.ready.then(fit);
+    }
+
     const fls = $$('.fl');
     fls.forEach((el, i) => {
       el.addEventListener('pointerenter', () => {
@@ -487,14 +522,14 @@
     const form = $('#news');
     if (form) form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const inp = form.email;
+      const inp = form.querySelector('input[type="email"]');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(inp.value.trim())) {
         form.classList.remove('is-error'); void form.offsetWidth; form.classList.add('is-error');
         inp.focus();
         return;
       }
       inp.value = '';
-      V.toast('Anotado! Sua primeira carta colorida já está a caminho.');
+      V.toast('Site modelo: seu e-mail não foi salvo nem enviado ✦');
     });
 
     const replay = $('#replayIntro');
