@@ -44,7 +44,8 @@
 
   window.VERALU_DATA = {
     PRODUCTS, SIZES, PAPERS, TEMAS, PRECOS,
-    byId: Object.fromEntries(PRODUCTS.map((p) => [p.id, p])),
+    // sem protótipo: ?id=constructor, toString, __proto__... não podem "achar" um produto que não existe
+    byId: Object.assign(Object.create(null), Object.fromEntries(PRODUCTS.map((p) => [p.id, p]))),
     money: (v) => BRL.format(v),
     priceOf: (p, size = 'A5', paper = 'polen') =>
       p.price + (SIZES.find((s) => s.id === size) || SIZES[0]).extra + (PAPERS.find((s) => s.id === paper) || PAPERS[0]).extra,

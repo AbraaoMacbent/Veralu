@@ -45,6 +45,8 @@ body {
   overflow-x: clip;
 }
 body.is-locked { overflow: hidden; }
+/* navegadores antigos (iOS < 16) não conhecem overflow: clip */
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
 img, svg { display: block; }
 svg { fill: currentColor; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -233,6 +235,9 @@ main { position: relative; background: var(--navy); }
   --wave: #4C0B1A;
   position: absolute; z-index: 1; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(40px, 6vw, 90px);
   clip-path: inset(-140px 0 0 0); pointer-events: none;
+  /* o SVG tem 200% da largura; o clip-path só corta o desenho, não o espaço ocupado,
+     e no celular isso deixava arrastar a página para o lado */
+  overflow-x: clip;
 }
 .essencia__wave svg {
   width: 200%; height: 100%; overflow: visible; fill: var(--wave);
@@ -319,7 +324,9 @@ main { position: relative; background: var(--navy); }
 /* =========================================================
    LOJA
    ========================================================= */
-.loja { position: relative; z-index: 3; background: var(--cream); color: var(--ink); padding-bottom: clamp(80px, 12vw, 160px); }
+/* overflow-x: clip corta a fita inclinada nas laterais (ela passava da tela e criava rolagem lateral
+   no celular) sem cortar o que sobe acima da seção e sem atrapalhar o sticky dos filtros */
+.loja { position: relative; z-index: 3; background: var(--cream); color: var(--ink); padding-bottom: clamp(80px, 12vw, 160px); overflow-x: clip; }
 .loja__edge { position: absolute; left: 0; bottom: calc(100% - 2px); width: 100%; height: clamp(22px, 3vw, 44px); filter: drop-shadow(0 -8px 10px rgba(20, 2, 8, .22)); }
 .loja__edge path { fill: var(--cream); }
 .tape {
@@ -488,7 +495,9 @@ main { position: relative; background: var(--navy); }
   transition: transform .5s var(--ease-out);
 }
 .book__pages {
-  position: absolute; inset: 1.5% 0 1.5% 2%; border-radius: 2px 6px 6px 2px; overflow: hidden;
+  /* à esquerda as folhas ficam bem recuadas atrás da capa: com o livro inclinado e a capa aberta,
+     elas apareciam como uma listra clara do lado da lombada */
+  position: absolute; inset: 1.5% 0 1.5% 12%; border-radius: 2px 6px 6px 2px; overflow: hidden;
   background: repeating-linear-gradient(90deg, #FFFDF4 0 3px, #EEE6CF 3px 4px) right / 7px 100% no-repeat, #FFFCF1;
   box-shadow: inset 12px 0 18px -12px rgba(0, 0, 0, .25), 3px 3px 0 #E3D9BC;
   transform: translateZ(-10px);
@@ -500,7 +509,13 @@ main { position: relative; background: var(--navy); }
   box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 20px 30px -12px rgba(11, 31, 58, .45), 0 4px 10px rgba(11, 31, 58, .18);
 }
 .book__cover img { width: 100%; height: 100%; object-fit: cover; }
-.book__cover::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(0, 0, 0, .28) 0, rgba(255, 255, 255, .22) 2.5%, rgba(0, 0, 0, .08) 5%, transparent 9%); pointer-events: none; }
+/* vinco da lombada só com sombra (o brilho branco em 2,5% virava uma listra clara quando a capa girava) */
+.book__cover::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--elastic), linear-gradient(90deg, rgba(0, 0, 0, .3) 0, rgba(0, 0, 0, .12) 3%, rgba(0, 0, 0, .05) 6%, transparent 10%);
+}
+/* elástico preto do sketchbook (as capas novas são a arte plana, sem o elástico do mockup) */
+:root { --elastic: linear-gradient(90deg, transparent 86.5%, #151515 86.5%, #34322f 87.6%, #1c1b1a 89%, #0d0d0d 90%, transparent 90%); }
 .book__cover::after {
   content: ""; position: absolute; inset: -40%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .4s;
   background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .45) 50%, transparent 62%);
@@ -540,7 +555,8 @@ main { position: relative; background: var(--navy); }
    ========================================================= */
 .footer {
   position: sticky; bottom: 0; z-index: 0; overflow: hidden;
-  background: var(--navy); color: var(--cream); padding: clamp(56px, 8vw, 110px) var(--gutter) 28px;
+  /* topo com folga para o header fixo (~76px) não cobrir a newsletter */
+  background: var(--navy); color: var(--cream); padding: clamp(104px, 9vw, 120px) var(--gutter) 28px;
 }
 .footer__top { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--yellow); }
@@ -556,11 +572,19 @@ main { position: relative; background: var(--navy); }
 .footer__cols h4 { margin-bottom: 14px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 252, 239, .5); }
 .footer__cols a, .footer__cols button { display: block; width: fit-content; padding: 5px 0; font-size: 17px; font-weight: 500; letter-spacing: -.02em; text-align: left; transition: color .3s, transform .4s var(--ease-spring); }
 .footer__cols a:hover, .footer__cols button:hover { color: var(--yellow); transform: translateX(6px); }
-.footer__brand { max-width: 1400px; margin: clamp(40px, 7vw, 90px) auto 0; }
-.footer__logo { width: 100%; height: auto; color: var(--yellow); }
+/* newsletter mais perto da logo; a largura máxima da logo é ajustada no core.js para o rodapé inteiro caber na tela */
+.footer__brand { max-width: 1400px; margin: clamp(24px, 3vw, 44px) auto 0; }
+.footer__logo { width: 100%; height: auto; margin: 0 auto; color: var(--yellow); }
 .fl { cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; }
 .fl use { pointer-events: all; }
-.footer__bottom { max-width: 1400px; margin: 28px auto 0; padding-top: 22px; border-top: 1px solid rgba(255, 252, 239, .12); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: rgba(255, 252, 239, .55); }
+/* três colunas: frase à esquerda, assinatura da Mozart no centro, copyright à direita */
+.footer__bottom {
+  max-width: 1400px; margin: 28px auto 0; padding-top: 22px; border-top: 1px solid rgba(255, 252, 239, .12);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; font-size: 13px; color: rgba(255, 252, 239, .55);
+}
+.footer__demo { display: block; margin-top: 4px; font-size: 11.5px; color: rgba(255, 252, 239, .4); }
+.footer__by { width: 150px; height: auto; opacity: .85; user-select: none; }
+.footer__copy { justify-self: end; text-align: right; }
 .qty { display: flex; align-items: center; height: 52px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line); }
 .qty button { width: 44px; height: 52px; display: grid; place-items: center; color: var(--navy); transition: transform .4s var(--ease-spring); }
 .qty button:hover { transform: scale(1.2); }
@@ -592,7 +616,8 @@ main { position: relative; background: var(--navy); }
 }
 .shot--cover { grid-column: 1 / -1; aspect-ratio: 1.22; }
 .shot--open { grid-column: 1 / -1; aspect-ratio: 1.62; }
-.shot--detail, .shot--side { aspect-ratio: .84; }
+/* sem o quadro de detalhe (a capa em baixa resolução ficava borrada), a vista lateral ocupa a linha inteira */
+.shot--side { grid-column: 1 / -1; aspect-ratio: 1.62; }
 .shot figcaption {
   position: absolute; left: 16px; bottom: 14px; z-index: 5; padding: 6px 12px; border-radius: 999px;
   background: rgba(255, 252, 239, .88); color: var(--navy); font-size: 12px; font-weight: 600; letter-spacing: -.01em; pointer-events: none;
@@ -639,13 +664,6 @@ main { position: relative; background: var(--navy); }
 .spread__turn b + b { background-color: var(--to); transform: rotateY(180deg); border-radius: 6px 2px 2px 6px; }
 .spread__turn b::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(270deg, rgba(0, 0, 0, .04), transparent 30%, rgba(0, 0, 0, .12)); }
 
-/* detalhe: lupa que acompanha o mouse */
-.shot--detail img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  transform: scale(1.9); transform-origin: var(--zx, 50%) var(--zy, 42%); transition: transform .6s var(--ease-out);
-}
-.shot--detail:hover img { transform: scale(2.5); }
-
 /* vista lateral: livro 3D de verdade (capa, lombada, corte das folhas) */
 .shot--side { container-type: size; perspective: 1100px; }
 .shot--side::after {
@@ -653,7 +671,7 @@ main { position: relative; background: var(--navy); }
   background: radial-gradient(closest-side, rgba(11, 31, 58, .34), transparent); z-index: -1;
 }
 .block3d {
-  --w: 38cqw; --h: calc(var(--w) / .72); --d: calc(var(--w) * .15);
+  --w: min(38cqw, 42cqh); --h: calc(var(--w) / .72); --d: calc(var(--w) * .15);
   position: absolute; left: 50%; top: 47%; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
   transform-style: preserve-3d; transform: rotateX(var(--hx, 0deg)) rotateY(var(--hy, 0deg)); transition: transform .7s var(--ease-out);
 }
@@ -665,13 +683,18 @@ main { position: relative; background: var(--navy); }
 .b3--front, .b3--back { width: var(--w); height: var(--h); }
 .b3--front { transform: translateZ(calc(var(--d) / 2)); border-radius: 2px 7px 7px 2px; overflow: hidden; }
 .b3--front img { width: 100%; height: 100%; object-fit: cover; }
-.b3--front::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .28) 0, rgba(255, 255, 255, .2) 3%, transparent 9%); }
+.b3--front::before { content: ""; position: absolute; inset: 0; background: var(--elastic), linear-gradient(90deg, rgba(0, 0, 0, .3) 0, rgba(0, 0, 0, .1) 3%, transparent 9%); }
 .b3--back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); border-radius: 7px 2px 2px 7px; background: var(--accent); box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, .18); }
 .b3--spine {
   left: calc(50% - var(--d) / 2); width: var(--d); height: var(--h); display: grid; place-items: center;
   transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: var(--accent); box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, .26);
 }
-.b3--spine svg { width: calc(var(--h) * .32); height: auto; aspect-ratio: 370 / 135; rotate: 90deg; color: var(--yellow); opacity: .9; }
+/* a logo é mais larga que a lombada: centralizada por posição (o grid a alinhava pela esquerda e,
+   depois de girar, ela ficava fora do plano da lombada, "descolada" na frente da capa) */
+.b3--spine svg {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 90deg;
+  width: calc(var(--h) * .32); height: auto; aspect-ratio: 370 / 135; max-height: calc(var(--d) * .8); color: var(--yellow); opacity: .9;
+}
 .b3--edge {
   left: calc(50% - var(--d) / 2); top: 1.5%; width: var(--d); height: 97%;
   transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 3px));
@@ -694,6 +717,14 @@ main { position: relative; background: var(--navy); }
 .buy__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 20px 0 24px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .buy__price b { display: inline-block; font-size: 30px; font-weight: 700; letter-spacing: -.045em; color: var(--navy); }
 .buy__price small { font-size: 13px; color: var(--muted); }
+/* aviso de site modelo (portfólio) */
+.demo-note {
+  display: flex; gap: 10px; align-items: flex-start; margin: -8px 0 24px; padding: 12px 14px; border-radius: 16px;
+  background: rgba(255, 215, 64, .22); box-shadow: inset 0 0 0 1.5px rgba(245, 197, 24, .55);
+  font-size: 13px; line-height: 1.5; color: #4E4B43;
+}
+.demo-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; fill: var(--yellow-deep); }
+.demo-note b { color: var(--navy); }
 .pick { min-width: 0; margin: 0 0 22px; padding: 0; border: 0; }
 .pick legend { padding: 0; margin-bottom: 10px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(11, 31, 58, .55); }
 .pick legend b { margin-left: 6px; font-size: 13px; font-weight: 600; letter-spacing: -.01em; text-transform: none; color: var(--navy); }
@@ -843,12 +874,21 @@ main { position: relative; background: var(--navy); }
   .header__nav { display: none; }
   .header { height: 58px; }
 
-  .essencia__inner { grid-template-columns: 1fr; grid-template-rows: auto auto auto; padding-top: clamp(70px, 14vw, 110px); padding-bottom: 0; row-gap: 0; min-height: 0; }
-  .q { font-size: clamp(40px, 11.5vw, 72px); }
+  /* celular: a pergunta inteira cabe numa tela só. A seção tem a altura da tela; as duas
+     metades da frase ficam em cima e embaixo, e o personagem ocupa o que sobra no meio
+     (encolhe em telas baixas), passando um pouco por trás do texto. */
+  .essencia__inner {
+    grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 0;
+    height: 100vh; height: 100svh; min-height: 0;
+    padding: clamp(68px, 9svh, 84px) var(--gutter) clamp(34px, 6svh, 56px);
+  }
+  .q { font-size: clamp(30px, min(11.5vw, 5.6svh), 72px); }
   .q--l { justify-self: start; }
-  .q--r { justify-self: end; margin-top: -8vw; padding-bottom: calc(12vw + 70px); }
-  .grito { order: 0; height: auto; width: min(100%, 520px); margin: -6vw auto 0; align-self: center; }
-  .q--r { order: 2; }
+  .q--r { justify-self: end; order: 2; }
+  .grito {
+    order: 0; align-self: stretch; justify-self: center; height: auto; width: auto; max-width: 100%;
+    margin: -6svh auto -4svh;
+  }
 
   .loja__body, .loja__body.is-collapsed { grid-template-columns: minmax(0, 1fr); padding: 0 var(--gutter); }
   .loja__body.is-collapsed .loja__main { padding-left: 0; }
@@ -872,14 +912,14 @@ main { position: relative; background: var(--navy); }
   .filters-backdrop.is-on { opacity: 1; visibility: visible; transition: opacity .4s; }
 
 
-  .footer__top { grid-template-columns: 1fr; }
+  .footer__top { grid-template-columns: minmax(0, 1fr); }
   .pdp__grid { grid-template-columns: minmax(0, 1fr); }
   .gallery {
     display: flex; gap: 10px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter);
     overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
   }
   .gallery::-webkit-scrollbar { display: none; }
-  .shot, .shot--cover, .shot--open, .shot--detail, .shot--side { flex: 0 0 86%; aspect-ratio: .92; scroll-snap-align: center; border-radius: 22px; }
+  .shot, .shot--cover, .shot--open, .shot--side { flex: 0 0 86%; aspect-ratio: .92; scroll-snap-align: center; border-radius: 22px; }
   .shot--cover .book { width: 52%; }
   .shot--cover .book__shadow { width: 50%; }
   .spread { width: 88%; }
@@ -914,7 +954,12 @@ main { position: relative; background: var(--navy); }
   .sort__label { display: none; }
   .sizes { grid-template-columns: 1fr; }
   .buy__row .btn { font-size: 14px; }
-  .footer__bottom { flex-direction: column; }
+  .footer__bottom { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 18px; padding-top: 16px; }
+  .footer__copy { justify-self: start; text-align: left; }
+  .footer__by { order: 3; width: 128px; margin-top: 4px; }
+  .footer__top { gap: 28px; }
+  .news .btn { padding: 0 20px; }
+  .footer__news h3 { margin-bottom: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

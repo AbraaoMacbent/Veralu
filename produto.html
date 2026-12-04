@@ -6,6 +6,17 @@
   <title>Sketchbook — Veralu</title>
   <meta name="description" content="Sketchbooks Veralu feitos em colab com artistas brasileiros, para dar vida aos dias cinzas.">
   <meta name="theme-color" content="#FFFCEF">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Veralu">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Veralu — Sketchbooks para dar vida aos dias cinzas">
+  <meta property="og:description" content="Site modelo de e-commerce de sketchbooks, criado pela Mozart Studio para portfólio.">
+  <meta property="og:url" content="https://veralu.vercel.app/">
+  <meta property="og:image" content="https://veralu.vercel.app/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Veralu — Criar é a maneira mais profunda de resistir ao caos">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-34.5 -40.5 180 180'%3E%3Crect x='-34.5' y='-40.5' width='180' height='180' rx='44' fill='%230B1F3A'/%3E%3Cpath fill='%23FFD740' d='M45.77 131.51C-2.44 124.73 -10.26 -31.9 11.56 11.63C14.65 17.8 14.51 22.67 19.06 27.63C35.73 45.79 43.89 22.43 56.56 29.82C80.94 44.04 28.7 93.28 55.52 102.09C83.61 111.31 49.41 37.01 78.09 29.82C86.26 27.78 92.51 26.65 100.56 29.13C104 30.19 105.44 31.32 108.06 33.63C110.68 35.93 114.92 42.1 112.56 47.13C109.3 54.08 95.63 38.99 93.06 44.63C78.21 77.21 99.85 125 64.77 131.51C57.47 132.87 53.12 132.55 45.77 131.51Z'/%3E%3Ccircle cx='41' cy='-2' r='30' fill='%23FFD740'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,10 +110,6 @@
             </div>
             <figcaption>passe o mouse para folhear</figcaption>
           </figure>
-          <figure class="shot shot--detail" data-cursor="zoom">
-            <img alt="" draggable="false" loading="lazy" decoding="async">
-            <figcaption>detalhe da arte</figcaption>
-          </figure>
           <figure class="shot shot--side" data-cursor="girar">
             <div class="block3d" aria-hidden="true"><div class="block3d__spin">
               <div class="b3 b3--back"></div>
@@ -126,7 +133,7 @@
             <figcaption id="paperCaption">miolo em Pólen 90g</figcaption>
           </figure>
         </div>
-        <div class="gallery__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></div>
+        <div class="gallery__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
       </div>
 
       <aside class="buy" id="buy" aria-labelledby="pTitle">
@@ -134,6 +141,7 @@
         <h1 class="buy__title" id="pTitle">Sketchbook</h1>
         <p class="buy__desc" id="pDesc"></p>
         <p class="buy__price"><b id="pPrice">R$ 0,00</b> <small id="pInstall"></small></p>
+        <p class="demo-note" role="note"><svg aria-hidden="true"><use href="#i-star"/></svg><span><b>Site modelo.</b> Este é um projeto de portfólio da Mozart Studio: produtos, preços e imagens são meramente demonstrativos e nada é vendido aqui. As artes pertencem aos seus artistas, publicadas na Colab55.</span></p>
 
         <fieldset class="pick">
           <legend>Tamanho <b id="sizeVal">A5</b></legend>
@@ -210,7 +218,7 @@
       <p class="eyebrow">cartas coloridas</p>
       <h3>Receba cor na sua caixa de entrada.</h3>
       <form class="news" id="news" novalidate>
-        <input type="email" name="email" placeholder="seu@email.com" aria-label="Seu e-mail" required>
+        <input type="email" autocomplete="email" placeholder="seu@email.com" aria-label="Seu e-mail" required>
         <button class="btn btn--yellow" type="submit" data-cursor="✦">quero cor</button>
       </form>
       <small>Lançamentos, colabs e nada de spam cinza.</small>
@@ -242,8 +250,9 @@
     </svg>
   </div>
   <div class="footer__bottom">
-    <p>A arte está aqui para dar vida aos dias cinzas.</p>
-    <p>© 2026 Veralu · feito com cor no Brasil</p>
+    <p>A arte está aqui para dar vida aos dias cinzas.<span class="footer__demo">Site modelo · projeto de portfólio da Mozart Studio. Produtos e imagens meramente demonstrativos.</span></p>
+    <img class="footer__by" src="assets/img/mozart-assinatura.svg" alt="Feito por Mozart Studio" width="1512" height="494" loading="lazy" decoding="async" draggable="false">
+    <p class="footer__copy">© 2026 Veralu · feito com cor no Brasil</p>
   </div>
 </footer>
 <!-- ============ SACOLA ============ -->
@@ -267,7 +276,7 @@
     <footer class="bag__foot">
       <div class="bag__sum"><span>Subtotal</span><b class="bag__total">R$ 0,00</b></div>
       <button class="btn btn--primary btn--full bag__checkout" type="button">Finalizar pedido</button>
-      <small>Pix e cartão de crédito chegam na próxima fase ✦</small>
+      <small>Site modelo: nenhuma compra é feita de verdade ✦</small>
     </footer>
   </aside>
 </div>
@@ -276,9 +285,9 @@
 <div class="fx-layer" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha512-onMTRKJBKz8M1TnqqDuGBlowlH0ohFzMXYRNebz+yOcc5TQr/zAKsthzhuv0hiyUKEiQEQXEynnXCvNTOk50dg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous"></script>
 <script>if (!window.gsap || !window.ScrollTrigger || !window.Lenis) document.documentElement.className = 'no-js';</script>
 <script src="js/data.js"></script>
 <script src="js/core.js"></script>

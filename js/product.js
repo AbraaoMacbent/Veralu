@@ -66,8 +66,7 @@
   const coverImg = $('.shot--cover .book__cover img');
   coverImg.src = p.img;
   coverImg.alt = `Capa do ${p.name}`;
-  [$('.shot--detail img'), $('.b3--front img'), $('.spread__sketch')].forEach((im) => (im.src = p.img));
-  $('.shot--detail img').alt = `Detalhe da arte do ${p.name}`;
+  [$('.b3--front img'), $('.spread__sketch')].forEach((im) => (im.src = p.img));
   $('#accPaper').innerHTML = `<ul>${D.PAPERS.map((x) => `<li><b>${x.label}</b>: ${x.about}</li>`).join('')}</ul>`;
   $('#accArtist').innerHTML = `<p>Este sketchbook nasceu de uma colab com <b>@${p.artist}</b>. ${p.desc}</p><p>Parte do valor de cada unidade vai direto para quem criou a arte.</p>`;
 
@@ -207,17 +206,6 @@
       book.style.setProperty('--rx', '0deg');
     });
 
-    const detail = $('.shot--detail');
-    const dImg = $('img', detail);
-    let dr = null;
-    detail.addEventListener('pointerenter', () => (dr = detail.getBoundingClientRect()));
-    detail.addEventListener('pointermove', (e) => {
-      if (!dr) dr = detail.getBoundingClientRect();
-      dImg.style.setProperty('--zx', (((e.clientX - dr.left) / dr.width) * 100).toFixed(1) + '%');
-      dImg.style.setProperty('--zy', (((e.clientY - dr.top) / dr.height) * 100).toFixed(1) + '%');
-    });
-    detail.addEventListener('pointerleave', () => (dr = null));
-
     const side = $('.shot--side');
     const block = $('.block3d', side);
     let sr = null;
@@ -235,7 +223,7 @@
       block.style.setProperty('--hx', '0deg');
     });
     // rolou com o mouse parado em cima: mede de novo no próximo movimento
-    addEventListener('scroll', () => { r = dr = sr = null; }, { passive: true });
+    addEventListener('scroll', () => { r = sr = null; }, { passive: true });
   }
 
   // celular: bolinhas acompanham a galeria deslizável
